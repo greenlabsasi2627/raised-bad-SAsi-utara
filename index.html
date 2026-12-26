@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perancang Raised Bed Area</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3efe6;color:#2b2b2b}
+header{background:#4a6b3a;color:#fff;padding:12px 18px}
+header h1{margin:0;font-size:20px}
+header p{margin:3px 0 0;font-size:13px;opacity:.9}
+.wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;padding:14px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+aside,main{min-width:0}
+.panel{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.12);margin-bottom:14px}
+h2{font-size:15px;margin:12px 0 8px;color:#4a6b3a}
+h2:first-child{margin-top:0}
+.fld{margin-bottom:8px}
+.fld label{display:block;font-size:13px;margin-bottom:2px}
+.fld input,.fld select{width:100%;padding:5px 6px;font-size:13px}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px}
+.chk{font-size:13px;display:flex;gap:6px;align-items:center;margin:6px 0}
+select,button,input{font-family:inherit}
+button{padding:6px 10px;font-size:13px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.pri{background:#4a6b3a;color:#fff;border-color:#4a6b3a}
+button.danger{color:#b00020}
+.btns{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap;align-items:center}
+.dl{display:grid;gap:6px;margin-bottom:10px}
+.dl button{text-align:left}
+.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button.on{background:#4a6b3a;color:#fff;border-color:#4a6b3a}
+.blist{max-height:240px;overflow:auto;margin-bottom:6px}
+.item{display:block;width:100%;text-align:left;margin-bottom:4px}
+.item.on{border-color:#4a6b3a;background:#eef4e6}
+.item small{display:block;color:#666;font-size:12px}
+.warn{color:#b45309;font-size:13px;min-height:1em;margin:4px 0}
+.info{font-size:13px;background:#f6f8f1;padding:6px 10px;border-radius:6px;margin:8px 0}
+.note{font-size:12px;color:#666;margin:8px 0 0}
+canvas{width:100%;display:block;border-radius:8px;background:#fafaf6}
+.cvA{height:480px}
+.cvD{height:210px}
+.cvB{height:320px;cursor:grab;touch-action:none}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.grid3 small{font-size:12px;color:#555;display:block;margin-bottom:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:0 0 12px}
+.card{background:#f6f8f1;border-radius:8px;padding:8px 10px}
+.card small{color:#666;font-size:12px}
+.card b{display:block;font-size:14px;margin-top:2px}
+.tbl{overflow-x:auto}
+.scroll{max-height:260px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-bottom:8px}
+th,td{border-bottom:1px solid #e5e5e5;padding:5px 6px;text-align:left;white-space:nowrap}
+tr.sel td{background:#eef4e6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌱 Perancang Raised Bed Area</h1>
+  <p>Satu file HTML, tanpa instalasi. Hingga 18 bedengan dengan ukuran sama atau berbeda, dalam satu layar. Data tersimpan otomatis di browser ini.</p>
+</header>
+
+<div class="wrap">
+  <aside>
+    <div class="panel">
+      <h2>Daftar Bedengan <span id="count"></span></h2>
+      <div class="btns">
+        <button class="pri" id="add">+ Tambah bedengan</button>
+        <button id="arr">Susun otomatis</button>
+      </div>
+      <p class="warn" id="msg"></p>
+      <div class="blist" id="blist"></div>
+
+      <h2>Bedengan Terpilih</h2>
+      <div id="ed"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Pengaturan Umum</h2>
+      <div id="gset"></div>
+      <label class="chk"><input type="checkbox" id="putar"> Putar otomatis area 3D</label>
+      <div class="btns">
+        <button id="reset">Reset kamera</button>
+        <button id="topv">3D tampak atas (sama dengan 2D)</button>
+      </div>
+      <p class="note">Ujung panjang bedengan dihimpit di dalam sisi lebar. Tombol "Sesuaikan tanpa potongan" mengubah ukuran bedengan terpilih ke kelipatan panjang papan.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Unduh Gambar &amp; Laporan</h2>
+      <div class="dl">
+        <button class="pri" id="dlPng">Unduh gambar denah (PNG)</button>
+        <button id="dl3d">Unduh gambar 3D area (PNG)</button>
+        <button id="dlXlsx">Unduh RAB (Excel .xlsx)</button>
+        <button id="dlPdf">Laporan lengkap (cetak / simpan PDF)</button>
+        <button id="dlCsv">Unduh data daftar potong (CSV)</button>
+      </div>
+      <h2>Simpan &amp; Buka Data</h2>
+      <div class="dl">
+        <button id="saveJson">Simpan data (file JSON)</button>
+        <button id="openJson">Buka data (file JSON)</button>
+        <button class="danger" id="resetAll">Kembali ke contoh awal</button>
+      </div>
+      <input type="file" id="fileOpen" accept=".json,application/json" style="display:none">
+      <p class="note">Gambar denah mengikuti pengaturan "Tampilkan keterangan ukuran". PDF dibuat lewat dialog cetak browser: pilih "Simpan sebagai PDF".</p>
+    </div>
+  </aside>
+
+  <main>
+    <div class="panel">
+      <h2>Ukuran Area Keseluruhan</h2>
+      <div class="toolbar">
+        <div class="fld"><label for="a_w">Lebar area (cm, sumbu X)</label>
+          <input type="number" id="a_w" min="300" max="3000" step="100"></div>
+        <div class="fld"><label for="a_h">Panjang area (cm, sumbu Y)</label>
+          <input type="number" id="a_h" min="300" max="3000" step="100"></div>
+      </div>
+      <div class="btns" id="presets"></div>
+      <div class="btns">
+        <button id="fit">Pas-kan area ke semua bedengan</button>
+      </div>
+      <div class="btns">
+        <label class="chk"><input type="checkbox" id="showLbl" checked> Tampilkan keterangan ukuran</label>
+        <label class="chk"><input type="checkbox" id="showD" checked> Tampilkan jarak antar bedengan</label>
+      </div>
+      <p class="info" id="areaInfo"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Area Keseluruhan</h2>
+      <div class="tabs">
+        <button id="ta2" class="on">Denah area 2D</button>
+        <button id="ta3">Area 3D</button>
+      </div>
+      <canvas id="area2d" class="cvA"></canvas>
+      <canvas id="area3d" class="cvA" style="display:none"></canvas>
+      <p class="note">Klik bedengan untuk memilih, lalu seret di denah 2D untuk memindahkannya. Garis hijau: ukuran area. Garis merah: jarak antar bedengan. Garis biru: jarak bedengan terpilih ke tepi area.</p>
+    </div>
+
+    <div class="panel">
+      <h2 id="detTitle"></h2>
+      <div class="grid3">
+        <div><small>Tampak atas</small><canvas id="c_plan" class="cvD"></canvas></div>
+        <div><small>Tampak samping sisi panjang</small><canvas id="c_sp" class="cvD"></canvas></div>
+        <div><small>Tampak samping sisi lebar</small><canvas id="c_sl" class="cvD"></canvas></div>
+      </div>
+      <p class="note">3D bedengan terpilih (seret untuk memutar, scroll untuk zoom):</p>
+      <canvas id="c_bed3" class="cvB"></canvas>
+    </div>
+
+    <div class="panel">
+      <h2>Ringkasan Seluruh Area</h2>
+      <div class="grid" id="cards"></div>
+      <h2>Rincian per Bedengan</h2>
+      <div class="tbl"><table id="tblBeds"></table></div>
+      <h2>Jarak ke Tepi Area</h2>
+      <div class="tbl"><table id="tblEdge"></table></div>
+      <h2>Jarak Antar Bedengan</h2>
+      <div class="tbl scroll"><table id="tblPair"></table></div>
+      <h2>Daftar Potong Gabungan</h2>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Panjang potong</th><th>Jumlah</th><th>Keterangan</th></tr></thead>
+          <tbody id="cut"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ---------- Konfigurasi global ----------
+const MAXB = 18;
+const KEY = 'perancang_raised_bed_v2';
+const DEFAULT_G = { AW:1000, AH:600, P:60, Hb:20, T:10, hargaP:35000, hargaT:350000, warna:'#9c6b3c', gap:50 };
+const G = {...DEFAULT_G, putar:false};
+const GS = [
+  {k:'P',     t:'Panjang papan (cm)',                  min:20,  max:200,     st:1},
+  {k:'Hb',    t:'Lebar papan = tinggi lapis (cm)',     min:5,   max:40,      st:1},
+  {k:'T',     t:'Ketebalan papan = tebal dinding (cm)', min:2,  max:20,      st:1},
+  {k:'hargaP',t:'Harga per papan (Rp)',                min:0,   max:500000,  st:1000},
+  {k:'hargaT',t:'Harga tanah per m³ (Rp)',             min:0,   max:5000000, st:10000}
+];
+const WARNA = [['Cokelat','#9c6b3c'],['Abu-abu','#8f8a84'],['Krem','#d2b98a'],['Hijau tua','#4f6b3e']];
+const PRESETS = [[800,500],[1000,600],[1500,800],[2000,1000]];
+
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('id-ID');
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const snap = v => Math.round(v/5)*5;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const visible = el => el.offsetParent !== null;
+const numF = (id,label,val,min,max,st) =>
+  `<div class="fld"><label for="${id}">${label}</label><input type="number" id="${id}" value="${val}" min="${min}" max="${max}" step="${st}"></div>`;
+function msg(t) { $('msg').textContent = t; }
+
+// ---------- Data bedengan ----------
+let beds = [], nextId = 1, selId = null;
+const sel = () => beds.find(b => b.id === selId);
+function newBed(o) {
+  const id = nextId++;
+  return Object.assign({id, name:'Bed '+id, L:200, W:100, N:3, x:0, y:0, rot:0, stagger:false, pola:2}, o);
+}
+function sampleBeds() {
+  nextId = 1;
+  beds = [
+    newBed({name:'Bed 1', L:200, W:100, N:3, x:150, y:150}),
+    newBed({name:'Bed 2', L:160, W:120, N:2, x:450, y:150}),
+    newBed({name:'Bed 3', L:220, W:120, N:3, x:250, y:400})
+  ];
+  selId = beds[0].id;
+}
+sampleBeds();
+
+// ---------- Geometri & perhitungan satu bedengan ----------
+// Koordinat lokal: (0,0) = sudut dalam. Sisi lebar penuh dari ujung ke ujung; sisi panjang di antaranya.
+function segs(len, P, off) {
+  if (!(P > 0)) return [len];   // jaga agar tidak pernah looping tak berhingga
+  const out = []; let rem = len;
+  if (off > 0) { const a = Math.min(off, rem); out.push(a); rem -= a; }
+  while (rem > 1e-6) { const a = Math.min(P, rem); out.push(a); rem -= a; }
+  return out;
+}
+function geom(b) {
+  const {T, P, Hb} = G;
+  const L = b.L, W = b.W, N = b.N;
+  const Lo = L + 2*T, Wo = W + 2*T, H = N*Hb;
+  const pcs = [];
+  for (let k = 0; k < N; k++) {
+    const off = (b.stagger && k % 2 === 1) ? P/2 : 0;
+    // Pola 3: lapisan ganjil (k genap) memakai pola 1, lapisan genap memakai pola 2
+    const pk = b.pola === 3 ? (k % 2 === 0 ? 1 : 2) : (b.pola === 1 ? 1 : 2);
+    if (pk === 2) {
+      // Pola 2: dinding ujung membentang penuh dan mengunci sudut; dinding panjang di antaranya
+      let pos = 0;
+      for (const l of segs(L, P, off)) {
+        pcs.push({x:pos, y:-T, z:k*Hb, lx:l, ly:T, lz:Hb, len:l, k, side:'p'});
+        pcs.push({x:pos, y:W,  z:k*Hb, lx:l, ly:T, lz:Hb, len:l, k, side:'p'});
+        pos += l;
+      }
+      pos = 0;
+      for (const l of segs(Wo, P, off)) {
+        pcs.push({x:-T, y:-T+pos, z:k*Hb, lx:T, ly:l, lz:Hb, len:l, k, side:'l'});
+        pcs.push({x:L,  y:-T+pos, z:k*Hb, lx:T, ly:l, lz:Hb, len:l, k, side:'l'});
+        pos += l;
+      }
+    } else {
+      // Pola 1: dinding panjang membentang penuh dan mengunci sudut; dinding ujung di antaranya
+      let pos = 0;
+      for (const l of segs(Lo, P, off)) {
+        pcs.push({x:-T+pos, y:-T, z:k*Hb, lx:l, ly:T, lz:Hb, len:l, k, side:'p'});
+        pcs.push({x:-T+pos, y:W,  z:k*Hb, lx:l, ly:T, lz:Hb, len:l, k, side:'p'});
+        pos += l;
+      }
+      pos = 0;
+      for (const l of segs(W, P, off)) {
+        pcs.push({x:-T, y:pos, z:k*Hb, lx:T, ly:l, lz:Hb, len:l, k, side:'l'});
+        pcs.push({x:L,  y:pos, z:k*Hb, lx:T, ly:l, lz:Hb, len:l, k, side:'l'});
+        pos += l;
+      }
+    }
+  }
+  const cnt = pcs.length;
+  const used = pcs.reduce((a,p) => a + p.len, 0);
+  const utuh = pcs.filter(p => Math.abs(p.len - P) < 1e-6).length;
+  const sisa = pcs.reduce((a,p) => a + (P - p.len), 0);
+  const sh = Math.max(0, H - 5);
+  const vol = L*W*sh/1e6, liter = L*W*sh/1000;
+  return {L, W, T, N, Hb, Lo, Wo, H, sh, pcs, cnt, used, utuh, sisa, vol, liter,
+          biayaP: cnt*G.hargaP, biayaT: vol*G.hargaT};
+}
+
+// Transformasi lokal -> dunia (pusat bedengan di (x,y), rotasi 0 atau 90°)
+function toWorld(b, u, v) {
+  const dx = u - b.L/2, dy = v - b.W/2;
+  return b.rot === 90 ? [b.x - dy, b.y + dx] : [b.x + dx, b.y + dy];
+}
+function worldBox(b, mn, mx) {
+  const pts = [[mn[0],mn[1]],[mx[0],mn[1]],[mx[0],mx[1]],[mn[0],mx[1]]].map(([u,v]) => toWorld(b,u,v));
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  return {mn:[Math.min(...xs), Math.min(...ys), mn[2]], mx:[Math.max(...xs), Math.max(...ys), mx[2]]};
+}
+function aabbOf(b) {
+  const T = G.T, r = worldBox(b, [-T,-T,0], [b.L+T, b.W+T, 0]);
+  return {x0:r.mn[0], y0:r.mn[1], x1:r.mx[0], y1:r.mx[1]};
+}
+function overlap(a, c, m) {
+  return !(a.x1 + m <= c.x0 || c.x1 + m <= a.x0 || a.y1 + m <= c.y0 || c.y1 + m <= a.y0);
+}
+// Jarak antara dua bedengan (dari tepi ke tepi)
+function pairInfo(a, o) {
+  const sepX = o.x0 >= a.x1 || o.x1 <= a.x0;
+  const sepY = o.y0 >= a.y1 || o.y1 <= a.y0;
+  const gx = sepX ? (o.x0 >= a.x1 ? o.x0 - a.x1 : a.x0 - o.x1) : 0;
+  const gy = sepY ? (o.y0 >= a.y1 ? o.y0 - a.y1 : a.y0 - o.y1) : 0;
+  let type;
+  if (!sepX && !sepY) type = 'tumpang';
+  else if (sepX && sepY) type = 'diagonal';
+  else if (sepX) type = 'horizontal';
+  else type = 'vertical';
+  const dist = (sepX && sepY) ? Math.hypot(gx, gy) : (sepX ? gx : (sepY ? gy : 0));
+  return {sepX, sepY, gx, gy, type, dist};
+}
+function hitBed(px, py) {
+  for (let i = beds.length-1; i >= 0; i--) {
+    const b = beds[i], dx = px-b.x, dy = py-b.y;
+    const lx = b.rot === 90 ? dy : dx, ly = b.rot === 90 ? -dx : dy;
+    const hw = (b.L + 2*G.T)/2, hh = (b.W + 2*G.T)/2;
+    if (Math.abs(lx) <= hw && Math.abs(ly) <= hh) return b;
+  }
+  return null;
+}
+function makeBoxes(b) {
+  const g = b._g, out = [];
+  if (g.sh > 0) out.push({...worldBox(b, [0,0,0], [g.L, g.W, g.sh]), col:'#7a5636'});
+  for (const p of g.pcs)
+    out.push({...worldBox(b, [p.x,p.y,p.z], [p.x+p.lx, p.y+p.ly, p.z+p.lz]), col:G.warna});
+  return out;
+}
+
+// ---------- Penempatan ----------
+function placeFree(b) {
+  for (let y = G.gap; y <= G.AH; y += 20)
+    for (let x = G.gap; x <= G.AW; x += 20) {
+      b.x = x; b.y = y;
+      const a = aabbOf(b);
+      if (a.x0 < 0 || a.y0 < 0 || a.x1 > G.AW || a.y1 > G.AH) continue;
+      if (beds.every(o => !overlap(a, aabbOf(o), G.gap/2))) return;
+    }
+  b.x = G.AW/2; b.y = G.AH/2;
+}
+function addBed(o) {
+  if (beds.length >= MAXB) { msg(`Maksimum ${MAXB} bedengan sudah tercapai.`); return null; }
+  const b = newBed(o);
+  b._g = geom(b);
+  placeFree(b);
+  beds.push(b);
+  selId = b.id;
+  msg('');
+  return b;
+}
+function arrange() {
+  let x = G.gap, y = G.gap, rowH = 0;
+  for (const b of beds) {
+    const ow = (b.rot === 90 ? b.W : b.L) + 2*G.T;
+    const oh = (b.rot === 90 ? b.L : b.W) + 2*G.T;
+    if (x + ow > G.AW) { x = G.gap; y += rowH + G.gap; rowH = 0; }
+    b.x = x + ow/2; b.y = y + oh/2;
+    x += ow + G.gap; rowH = Math.max(rowH, oh);
+  }
+  msg(y + rowH > G.AH ? 'Sebagian bedengan melebihi area. Perbesar area atau kurangi jumlah bedengan.' : '');
+}
+function snapBed(b) {
+  const P = G.P, T = G.T;
+  if (b.pola === 1) {
+    // Pola 1: sisi panjang luar = kelipatan P; sisi lebar dalam = kelipatan P
+    const m = Math.max(1, Math.round((b.L + 2*T) / P));
+    const n = Math.max(1, Math.round(b.W / P));
+    b.L = clamp(m*P - 2*T, 40, 1500);
+    b.W = clamp(n*P, 30, 600);
+  } else {
+    // Pola 2 (dan 3): sisi lebar luar = kelipatan P; sisi panjang dalam = kelipatan P
+    const m = Math.max(1, Math.round(b.L / P));
+    const n = Math.max(1, Math.round((b.W + 2*T) / P));
+    b.L = clamp(m*P, 40, 1500);
+    b.W = clamp(n*P - 2*T, 30, 600);
+  }
+  b.stagger = false;
+}
+
+// ---------- Ukuran area ----------
+function setAreaInputs() {
+  $('a_w').value = G.AW; $('a_h').value = G.AH;
+}
+function fitArea() {
+  if (!beds.length) return;
+  const boxes = beds.map(aabbOf), m = 100;
+  const minX = Math.min(...boxes.map(a => a.x0)), minY = Math.min(...boxes.map(a => a.y0));
+  const maxX = Math.max(...boxes.map(a => a.x1)), maxY = Math.max(...boxes.map(a => a.y1));
+  const dx = m - minX, dy = m - minY;
+  for (const b of beds) { b.x += dx; b.y += dy; }
+  G.AW = clamp(Math.ceil(maxX + dx + m), 300, 3000);
+  G.AH = clamp(Math.ceil(maxY + dy + m), 300, 3000);
+  setAreaInputs(); msg(''); update();
+}
+
+// ---------- Render: panel daftar & editor ----------
+function renderList() {
+  $('count').textContent = `(${beds.length}/${MAXB})`;
+  $('add').disabled = beds.length >= MAXB;
+  $('blist').innerHTML = beds.length
+    ? beds.map(b => `<button class="item${b.id===selId?' on':''}" data-id="${b.id}">${esc(b.name)}
+        <small>${b.L}×${b.W} cm · ${b.N} lapis · rotasi ${b.rot}°</small></button>`).join('')
+    : '<small>Belum ada bedengan.</small>';
+}
+function renderEditor() {
+  const b = sel();
+  if (!b) { $('ed').innerHTML = '<p class="note">Tidak ada bedengan terpilih.</p>'; return; }
+  $('ed').innerHTML = `
+    <div class="fld"><label for="e_name">Nama</label><input type="text" id="e_name" value="${esc(b.name)}"></div>
+    ${numF('e_L','Panjang dalam L (cm)',b.L,40,1500,5)}
+    ${numF('e_W','Lebar dalam W (cm)',b.W,30,600,5)}
+    ${numF('e_N','Jumlah lapis',b.N,1,8,1)}
+    ${numF('e_x','Posisi X pusat (cm)',Math.round(b.x),0,3000,5)}
+    ${numF('e_y','Posisi Y pusat (cm)',Math.round(b.y),0,3000,5)}
+    <div class="fld"><label for="e_rot">Rotasi</label>
+      <select id="e_rot"><option value="0">0°</option><option value="90">90°</option></select></div>
+    <div class="fld"><label for="e_pola">Pola sudut</label>
+      <select id="e_pola">
+        <option value="1">Pola 1 · Sisi lebar di dalam sisi panjang</option>
+        <option value="2">Pola 2 · Sisi panjang di dalam sisi lebar</option>
+        <option value="3">Pola 3 · Bergantian mengikat tiap lapisan</option>
+      </select></div>
+    <label class="chk"><input type="checkbox" id="e_st"> Pola selang-seling (menghasilkan potongan)</label>
+    <div class="btns">
+      <button class="pri" id="e_nc">Sesuaikan tanpa potongan</button>
+      <button id="e_dup">Duplikat</button>
+      <button class="danger" id="e_del">Hapus</button>
+    </div>`;
+  $('e_rot').value = String(b.rot);
+  $('e_st').checked = b.stagger;
+  $('e_pola').value = String(b.pola);
+
+  const num = (id,key,min,max) => {
+    $(id).oninput = () => {
+      const x = parseFloat($(id).value);
+      if (!isNaN(x)) { b[key] = clamp(x,min,max); update(); }
+    };
+    // Kolom tidak ditulis ulang saat mengetik; nilai dirapikan saat selesai mengetik.
+    $(id).onchange = () => {
+      const x = parseFloat($(id).value);
+      if (!isNaN(x)) $(id).value = clamp(x,min,max);
+    };
+  };
+  num('e_L','L',40,1500); num('e_W','W',30,600); num('e_N','N',1,8);
+  num('e_x','x',0,3000); num('e_y','y',0,3000);
+  $('e_name').oninput = () => { b.name = $('e_name').value || 'Bed'; update(); };
+  $('e_rot').onchange = () => { b.rot = +$('e_rot').value; update(); };
+  $('e_st').onchange = () => { b.stagger = $('e_st').checked; update(); };
+  $('e_pola').onchange = () => { b.pola = +$('e_pola').value; update(); };
+  $('e_nc').onclick = () => { snapBed(b); renderEditor(); update(); };
+  $('e_dup').onclick = () => {
+    const nb = addBed({L:b.L, W:b.W, N:b.N, rot:b.rot, stagger:b.stagger, pola:b.pola, name:b.name+' (salinan)'});
+    if (nb) { renderEditor(); update(); }
+  };
+  $('e_del').onclick = () => {
+    beds = beds.filter(o => o.id !== b.id);
+    selId = beds.length ? beds[0].id : null;
+    msg('');
+    renderEditor(); update();
+  };
+}
+function syncEditorPos() {
+  const b = sel(); if (!b) return;
+  if ($('e_x')) $('e_x').value = Math.round(b.x);
+  if ($('e_y')) $('e_y').value = Math.round(b.y);
+}
+
+// ---------- Ringkasan & tabel ----------
+let OVL = new Set();
+function computeOverlaps() {
+  OVL = new Set();
+  for (let i = 0; i < beds.length; i++)
+    for (let j = i+1; j < beds.length; j++)
+      if (overlap(aabbOf(beds[i]), aabbOf(beds[j]), 0)) { OVL.add(beds[i].id); OVL.add(beds[j].id); }
+}
+function combinedCuts() {
+  const map = new Map();
+  for (const b of beds) for (const p of b._g.pcs) {
+    const key = Math.round(p.len*10)/10;
+    map.set(key, (map.get(key)||0) + 1);
+  }
+  return [...map.entries()].sort((a,b) => b[0]-a[0]).map(([len,n]) => ({len,n}));
+}
+const TYPE_LABEL = {horizontal:'Berjajar (sumbu X)', vertical:'Berjajar (sumbu Y)', diagonal:'Diagonal', tumpang:'Bertabrakan'};
+
+// Total seluruh area, dipakai di ringkasan, RAB, dan laporan
+function totals() {
+  const T = {cnt:0, utuh:0, used:0, sisa:0, liter:0, vol:0, biayaP:0, biayaT:0};
+  for (const b of beds) {
+    const g = b._g;
+    T.cnt += g.cnt; T.utuh += g.utuh; T.used += g.used; T.sisa += g.sisa;
+    T.liter += g.liter; T.vol += g.vol; T.biayaP += g.biayaP; T.biayaT += g.biayaT;
+  }
+  T.potong = T.cnt - T.utuh;
+  return T;
+}
+function renderSummary() {
+  const T = totals();
+  const card = (t,v) => `<div class="card"><small>${t}</small><b>${v}</b></div>`;
+  $('cards').innerHTML = [
+    card('Ukuran area', `${G.AW} × ${G.AH} cm`),
+    card('Luas area', `${((G.AW*G.AH)/1e4).toFixed(2)} m²`),
+    card('Jumlah bedengan', `${beds.length} dari ${MAXB}`),
+    card('Total papan', `${T.cnt} buah (utuh ${T.utuh}, potong ${T.potong})`),
+    card('Status potongan', T.potong === 0 ? '✅ Semua papan utuh' : `⚠️ ${T.potong} potongan`),
+    card('Panjang papan terpakai', `${(T.used/100).toFixed(1)} m`),
+    card('Volume tanah', `${fmt(T.liter)} liter (${T.vol.toFixed(2)} m³)`),
+    card('Total estimasi biaya', `Rp ${fmt(T.biayaP + T.biayaT)}`),
+    card('Bedengan bertabrakan', OVL.size ? `⚠️ ${OVL.size} bedengan` : '✅ Tidak ada')
+  ].join('');
+
+  $('tblBeds').innerHTML = `
+    <thead><tr><th>Nama</th><th>Ukuran luar (cm)</th><th>Lapis</th><th>Papan</th><th>Potong</th><th>Tanah (liter)</th><th>Biaya (Rp)</th></tr></thead>
+    <tbody>${beds.map(b => { const g = b._g; return `
+      <tr class="${b.id===selId?'sel':''}">
+        <td>${esc(b.name)}</td><td>${g.Lo} × ${g.Wo}</td><td>${b.N}</td><td>${g.cnt}</td>
+        <td>${g.cnt-g.utuh}</td><td>${fmt(g.liter)}</td><td>${fmt(g.biayaP+g.biayaT)}</td></tr>`;}).join('')}</tbody>`;
+
+  const boxes = beds.map(aabbOf);
+  $('tblEdge').innerHTML = `
+    <thead><tr><th>Bedengan</th><th>Dari tepi kiri</th><th>Dari tepi kanan</th><th>Dari tepi atas</th><th>Dari tepi bawah</th></tr></thead>
+    <tbody>${beds.map((b,i) => { const a = boxes[i]; return `
+      <tr class="${b.id===selId?'sel':''}">
+        <td>${esc(b.name)}</td><td>${fmt(a.x0)} cm</td><td>${fmt(G.AW-a.x1)} cm</td>
+        <td>${fmt(a.y0)} cm</td><td>${fmt(G.AH-a.y1)} cm</td></tr>`;}).join('')}</tbody>`;
+
+  const rows = [];
+  for (let i = 0; i < beds.length; i++) for (let j = i+1; j < beds.length; j++) {
+    const info = pairInfo(boxes[i], boxes[j]);
+    rows.push(`<tr>
+      <td>${esc(beds[i].name)} ↔ ${esc(beds[j].name)}</td><td>${TYPE_LABEL[info.type]}</td>
+      <td>${info.type==='tumpang' ? '0' : fmt(info.dist)} cm</td>
+      <td>${info.sepX ? fmt(info.gx)+' cm' : '—'}</td><td>${info.sepY ? fmt(info.gy)+' cm' : '—'}</td></tr>`);
+  }
+  $('tblPair').innerHTML = rows.length
+    ? `<thead><tr><th>Pasangan</th><th>Jenis</th><th>Jarak</th><th>Jarak X</th><th>Jarak Y</th></tr></thead><tbody>${rows.join('')}</tbody>`
+    : '<tbody><tr><td>Butuh minimal dua bedengan.</td></tr></tbody>';
+
+  $('cut').innerHTML = combinedCuts().map(c =>
+    `<tr><td>${c.len} cm</td><td>${c.n}</td><td>${c.len === G.P ? 'Utuh' : 'Potongan'}</td></tr>`).join('');
+}
+
+// ---------- Gambar 2D: denah area (keterangan ukuran bisa dimatikan) ----------
+let AM = {ox:0, oy:0, sc:1};
+function labelBox(ctx, t, x, y, col) {
+  ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  const tw = ctx.measureText(t).width;
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.fillRect(x - tw/2 - 4, y - 8, tw + 8, 16);
+  ctx.fillStyle = col; ctx.fillText(t, x, y + 4);
+}
+function dimLine(ctx, x1, y1, x2, y2, t, col) {
+  ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  const horiz = Math.abs(y2-y1) < 0.01;
+  for (const [x,y] of [[x1,y1],[x2,y2]]) {
+    ctx.beginPath();
+    if (horiz) { ctx.moveTo(x, y-4); ctx.lineTo(x, y+4); }
+    else { ctx.moveTo(x-4, y); ctx.lineTo(x+4, y); }
+    ctx.stroke();
+  }
+  if (t) labelBox(ctx, t, (x1+x2)/2, (y1+y2)/2, col);
+}
+// Menggambar denah ke konteks apa pun (layar atau unduhan) dengan ukuran logis w×h
+function paintArea2D(ctx, w, h) {
+  const LBL = $('showLbl').checked, DIST = $('showD').checked;
+  const mL = 84, mR = 30, mT = 52, mB = 44;
+  const sc = Math.min((w-mL-mR)/G.AW, (h-mT-mB)/G.AH);
+  const ox = mL + (w-mL-mR-G.AW*sc)/2, oy = mT + (h-mT-mB-G.AH*sc)/2;
+  AM = {ox, oy, sc};
+  const P2 = (x,y) => [ox + x*sc, oy + y*sc];
+
+  ctx.fillStyle = '#f7f7f2'; ctx.fillRect(0,0,w,h);
+  ctx.fillStyle = '#cfe3b5'; ctx.fillRect(ox, oy, G.AW*sc, G.AH*sc);
+  ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1;
+  for (let x = 0; x <= G.AW; x += 100) { ctx.beginPath(); ctx.moveTo(ox+x*sc,oy); ctx.lineTo(ox+x*sc,oy+G.AH*sc); ctx.stroke(); }
+  for (let y = 0; y <= G.AH; y += 100) { ctx.beginPath(); ctx.moveTo(ox,oy+y*sc); ctx.lineTo(ox+G.AW*sc,oy+y*sc); ctx.stroke(); }
+  ctx.strokeStyle = '#4a6b3a'; ctx.lineWidth = 2; ctx.strokeRect(ox, oy, G.AW*sc, G.AH*sc);
+
+  if (LBL) {
+    // Penggaris setiap 100 cm
+    ctx.strokeStyle = '#333'; ctx.fillStyle = '#333'; ctx.font = '9px sans-serif'; ctx.lineWidth = 1;
+    ctx.textAlign = 'center';
+    for (let x = 0; x <= G.AW; x += 100) {
+      const px = ox + x*sc;
+      ctx.beginPath(); ctx.moveTo(px, oy-5); ctx.lineTo(px, oy); ctx.stroke();
+      ctx.fillText(x, px, oy-8);
+    }
+    ctx.textAlign = 'right';
+    for (let y = 0; y <= G.AH; y += 100) {
+      const py = oy + y*sc;
+      ctx.beginPath(); ctx.moveTo(ox-5, py); ctx.lineTo(ox, py); ctx.stroke();
+      ctx.fillText(y, ox-8, py+3);
+    }
+    // Ukuran area
+    const GREEN = '#166534';
+    dimLine(ctx, ox, oy-30, ox+G.AW*sc, oy-30, `${G.AW} cm`, GREEN);
+    dimLine(ctx, ox-54, oy, ox-54, oy+G.AH*sc, `${G.AH} cm`, GREEN);
+  }
+
+  // Bedengan
+  for (const b of beds) {
+    const g = b._g, T = G.T;
+    const R = r => [ox + r.mn[0]*sc, oy + r.mn[1]*sc, (r.mx[0]-r.mn[0])*sc, (r.mx[1]-r.mn[1])*sc];
+    const outer = R(worldBox(b, [-T,-T,0], [b.L+T, b.W+T, 0]));
+    ctx.fillStyle = '#f3efe6'; ctx.fillRect(...outer);
+    ctx.fillStyle = '#e9dcc3'; ctx.fillRect(...R(worldBox(b, [0,0,0], [b.L,b.W,0])));
+    for (const p of g.pcs.filter(p => p.k === g.N-1)) {
+      const r = R(worldBox(b, [p.x,p.y,0], [p.x+p.lx, p.y+p.ly, 0]));
+      ctx.fillStyle = G.warna; ctx.fillRect(...r);
+      ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 0.8; ctx.strokeRect(...r);
+    }
+    const isSel = b.id === selId;
+    ctx.lineWidth = isSel ? 3 : 1.5;
+    ctx.strokeStyle = OVL.has(b.id) ? '#dc2626' : (isSel ? '#1d4ed8' : '#3b2a1a');
+    ctx.strokeRect(...outer);
+    const cx = ox + b.x*sc, cy = oy + b.y*sc;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#111'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(b.name, cx, LBL ? cy - 2 : cy + 4);
+    if (LBL) {
+      ctx.font = '10px sans-serif';
+      ctx.fillText(`${g.Lo}×${g.Wo} cm`, cx, cy + 11);
+    }
+  }
+
+  if (LBL) {
+    // Jarak bedengan terpilih ke tepi area (biru)
+    const s0 = sel();
+    const BLUE = '#1d4ed8', RED = '#b91c1c';
+    if (s0) {
+      const a = aabbOf(s0), cxw = (a.x0+a.x1)/2, cyw = (a.y0+a.y1)/2;
+      if (a.x0 > 0.5)        dimLine(ctx, ...P2(0, cyw), ...P2(a.x0, cyw), `${fmt(a.x0)} cm`, BLUE);
+      if (G.AW - a.x1 > 0.5) dimLine(ctx, ...P2(a.x1, cyw), ...P2(G.AW, cyw), `${fmt(G.AW-a.x1)} cm`, BLUE);
+      if (a.y0 > 0.5)        dimLine(ctx, ...P2(cxw, 0), ...P2(cxw, a.y0), `${fmt(a.y0)} cm`, BLUE);
+      if (G.AH - a.y1 > 0.5) dimLine(ctx, ...P2(cxw, a.y1), ...P2(cxw, G.AH), `${fmt(G.AH-a.y1)} cm`, BLUE);
+    }
+    // Jarak antar bedengan (merah)
+    if (DIST) {
+      for (let i = 0; i < beds.length; i++) for (let j = i+1; j < beds.length; j++) {
+        const A = beds[i], B = beds[j];
+        const a = aabbOf(A), o = aabbOf(B), info = pairInfo(a, o);
+        if (info.type === 'tumpang') continue;
+        if (info.type === 'horizontal') {
+          const ym = (Math.max(a.y0,o.y0) + Math.min(a.y1,o.y1))/2;
+          const x1 = o.x0 >= a.x1 ? a.x1 : o.x1, x2 = o.x0 >= a.x1 ? o.x0 : a.x0;
+          dimLine(ctx, ...P2(x1, ym), ...P2(x2, ym), `${fmt(info.gx)} cm`, RED);
+        } else if (info.type === 'vertical') {
+          const xm = (Math.max(a.x0,o.x0) + Math.min(a.x1,o.x1))/2;
+          const y1 = o.y0 >= a.y1 ? a.y1 : o.y1, y2 = o.y0 >= a.y1 ? o.y0 : a.y0;
+          dimLine(ctx, ...P2(xm, y1), ...P2(xm, y2), `${fmt(info.gy)} cm`, RED);
+        } else {
+          const Ax = o.x0 >= a.x1 ? a.x1 : a.x0, Ay = o.y0 >= a.y1 ? a.y1 : a.y0;
+          const Bx = o.x0 >= a.x1 ? o.x0 : o.x1, By = o.y0 >= a.y1 ? o.y0 : o.y1;
+          const [p1x,p1y] = P2(Ax,Ay), [p2x,p2y] = P2(Bx,By);
+          ctx.strokeStyle = RED; ctx.lineWidth = 1; ctx.setLineDash([5,4]);
+          ctx.beginPath(); ctx.moveTo(p1x,p1y); ctx.lineTo(p2x,p2y); ctx.stroke();
+          ctx.setLineDash([]);
+          labelBox(ctx, `${fmt(info.dist)} cm`, (p1x+p2x)/2, (p1y+p2y)/2, RED);
+        }
+      }
+    }
+  }
+}
+function drawArea2D() {
+  const {ctx,w,h} = prep($('area2d'));
+  paintArea2D(ctx, w, h);
+}
+
+function drawArea3D() {
+  const boxes = beds.flatMap(makeBoxes);
+  render3D($('area3d'), V.area, boxes, [0,0,G.AW,G.AH], [G.AW/2, G.AH/2, 15], Math.max(G.AW, G.AH));
+}
+function drawBed3D(b) {
+  const g = b._g, maxD = Math.max(g.Lo, g.Wo, g.H, 1), m = maxD*0.3, T = g.T;
+  const bb = {...b, x:g.L/2, y:g.W/2, rot:0};
+  render3D($('c_bed3'), V.bed, makeBoxes(bb),
+    [-T-m, -T-m, g.L+T+m, g.W+T+m], [g.L/2, g.W/2, g.H/2], maxD);
+}
+
+function drawPlan(cv, g) {
+  const {ctx,w,h} = prep(cv); ctx.clearRect(0,0,w,h);
+  const pad = 30, Lo = g.Lo, Wo = g.Wo;
+  const sc = Math.min((w-2*pad)/Lo, (h-2*pad)/Wo), ox = (w-Lo*sc)/2, oy = (h-Wo*sc)/2;
+  const X = x => ox + (x+g.T)*sc, Y = y => oy + (y+g.T)*sc;
+  ctx.fillStyle = '#e9dcc3'; ctx.fillRect(X(0), Y(0), g.L*sc, g.W*sc);
+  ctx.fillStyle = '#7a5636'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('tanah', X(g.L/2), Y(g.W/2)+4);
+  for (const p of g.pcs.filter(p => p.k === g.N-1)) {
+    const x = X(p.x), y = Y(p.y), pw = p.lx*sc, ph = p.ly*sc;
+    ctx.fillStyle = G.warna; ctx.fillRect(x,y,pw,ph);
+    ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 1; ctx.strokeRect(x,y,pw,ph);
+    if (Math.min(pw,ph) > 14) {
+      ctx.fillStyle = '#fff'; ctx.font = '10px sans-serif';
+      ctx.fillText(Math.round(p.len), x+pw/2, y+ph/2+3);
+    }
+  }
+  ctx.fillStyle = '#333'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`Luar ${Lo} × ${Wo} cm`, w/2, Math.min(h-6, oy + Wo*sc + 16));
+}
+
+function drawSide(cv, g, mode) {
+  const {ctx,w,h} = prep(cv); ctx.clearRect(0,0,w,h);
+  const isP = mode === 'p';
+  const hLen = isP ? g.Lo : g.Wo, soilLen = isP ? g.L : g.W;
+  const pad = 34, sc = Math.min((w-2*pad)/hLen, (h-2*pad)/g.H);
+  const base = h - pad, ox = (w - hLen*sc)/2;
+  const X = v => ox + (v+g.T)*sc, Z = z => base - z*sc;
+
+  ctx.fillStyle = '#e9dcc3';
+  ctx.fillRect(X(0), Z(g.sh), soilLen*sc, g.sh*sc);
+  for (const p of g.pcs) {
+    const edge  = isP ? p.side === 'l' : p.side === 'p';
+    // Tampak sisi panjang dilihat dari sisi bawah denah (Y besar), sama dengan kamera 3D default
+    const front = isP ? (p.side === 'p' && p.y === g.W) : (p.side === 'l' && p.x === -g.T);
+    if (!edge && !front) continue;
+    const hx = isP ? p.x : p.y, hw = isP ? p.lx : p.ly;
+    const x = X(hx), y = Z(p.z + p.lz), pw = hw*sc, ph = p.lz*sc;
+    ctx.fillStyle = edge ? '#b8956a' : G.warna;
+    ctx.fillRect(x,y,pw,ph);
+    ctx.strokeStyle = '#3b2a1a'; ctx.lineWidth = 1; ctx.strokeRect(x,y,pw,ph);
+    if (front && pw > 22) {
+      ctx.fillStyle = '#fff'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(Math.round(p.len), x+pw/2, y+ph/2+3);
+    }
+  }
+  ctx.setLineDash([6,4]); ctx.strokeStyle = '#7a5636'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(X(0), Z(g.sh)); ctx.lineTo(X(soilLen), Z(g.sh)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#4a6b3a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(ox-10, base); ctx.lineTo(ox + hLen*sc + 10, base); ctx.stroke();
+  ctx.fillStyle = '#333'; ctx.font = '12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText(isP ? `Samping sisi panjang (${g.Lo} cm)` : `Samping sisi lebar (${g.Wo} cm)`, 8, 14);
+  ctx.fillText(`Tinggi ${g.H} cm · ${g.N} lapis`, 8, 30);
+}
+
+// ---------- 3D (proyeksi perspektif + z-buffer) ----------
+const V = { area:{yaw:0.6,pitch:0.55,zoom:1}, bed:{yaw:0.6,pitch:0.55,zoom:1} };
+// Kamera: pitch = 90° (tampak atas) menghasilkan layar yang sama dengan denah 2D
+// (sumbu X ke kanan, sumbu Y ke bawah). yaw = 0 menempatkan kamera di sisi Y besar (bawah denah).
+function proj(x, y, z, P) {
+  const X = x-P.ox, Y = y-P.oy, Z = z-P.oz;
+  const px = X*P.R[0] + Y*P.R[1] + Z*P.R[2];
+  const py = X*P.U[0] + Y*P.U[1] + Z*P.U[2];
+  const dep = X*P.F[0] + Y*P.F[1] + Z*P.F[2];
+  const d = P.D/(P.D + dep);
+  return [P.w/2 + px*d*P.sc, P.h/2 - py*d*P.sc, dep];
+}
+function render3D(cv, view, boxes, gr, ctr, maxD) {
+  if (!visible(cv)) return;
+  const {ctx,w,h} = prep(cv);
+  const bg = ctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,'#dfeef7'); bg.addColorStop(1,'#f3efe6');
+  ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
+  const ce = Math.cos(view.pitch), se = Math.sin(view.pitch);
+  const hx = Math.sin(view.yaw), hy = Math.cos(view.yaw);
+  const F = [-ce*hx, -ce*hy, -se];
+  const U = [-se*hx, -se*hy, ce];
+  const R = [U[1]*F[2]-U[2]*F[1], U[2]*F[0]-U[0]*F[2], U[0]*F[1]-U[1]*F[0]];
+  const P = {ox:ctr[0], oy:ctr[1], oz:ctr[2], F, U, R,
+    D:3*maxD, sc:Math.min(w,h)/(2.0*maxD)*view.zoom, w, h};
+  const gp = [[gr[0],gr[1]],[gr[2],gr[1]],[gr[2],gr[3]],[gr[0],gr[3]]].map(([x,y]) => proj(x,y,0,P));
+  ctx.fillStyle = '#cfe3b5'; ctx.beginPath();
+  gp.forEach((q,i) => i ? ctx.lineTo(q[0],q[1]) : ctx.moveTo(q[0],q[1]));
+  ctx.closePath(); ctx.fill();
+
+  // Z-buffer per piksel: tidak bergantung urutan penggambaran sehingga selaras dengan denah 2D.
+  const dpr = cv.width / w;
+  const W = cv.width, H = cv.height;
+  const img = ctx.getImageData(0, 0, W, H), dat = img.data;
+  const zb = new Float32Array(W*H).fill(Infinity);
+  // skip: sisi yang tidak diberi garis gelap (diagonal di antara dua segitiga satu bidang)
+  const tri = (A, B, C, col, skip = -1) => {
+    const minX = Math.max(0, Math.floor(Math.min(A[0],B[0],C[0])));
+    const maxX = Math.min(W-1, Math.ceil(Math.max(A[0],B[0],C[0])));
+    const minY = Math.max(0, Math.floor(Math.min(A[1],B[1],C[1])));
+    const maxY = Math.min(H-1, Math.ceil(Math.max(A[1],B[1],C[1])));
+    const den = (B[1]-C[1])*(A[0]-C[0]) + (C[0]-B[0])*(A[1]-C[1]);
+    if (Math.abs(den) < 1e-9) return;
+    const altA = Math.abs(den)/Math.hypot(C[0]-B[0], C[1]-B[1]);
+    const altB = Math.abs(den)/Math.hypot(A[0]-C[0], A[1]-C[1]);
+    const altC = Math.abs(den)/Math.hypot(B[0]-A[0], B[1]-A[1]);
+    for (let py = minY; py <= maxY; py++) for (let px = minX; px <= maxX; px++) {
+      const x = px+0.5, y = py+0.5;
+      const w0 = ((B[1]-C[1])*(x-C[0]) + (C[0]-B[0])*(y-C[1]))/den;
+      const w1 = ((C[1]-A[1])*(x-C[0]) + (A[0]-C[0])*(y-C[1]))/den;
+      const w2 = 1 - w0 - w1;
+      if (w0 < -1e-6 || w1 < -1e-6 || w2 < -1e-6) continue;
+      const z = w0*A[2] + w1*B[2] + w2*C[2];
+      const idx = py*W + px;
+      if (z < zb[idx]) {
+        zb[idx] = z;
+        const o = idx*4;
+        const eA = skip === 0 ? Infinity : w0*altA;
+        const eB = skip === 1 ? Infinity : w1*altB;
+        const eC = skip === 2 ? Infinity : w2*altC;
+        const k = Math.min(eA, eB, eC) < 1.0*dpr ? 0.5 : 1;
+        dat[o] = col[0]*k; dat[o+1] = col[1]*k; dat[o+2] = col[2]*k; dat[o+3] = 255;
+      }
+    }
+  };
+  for (const it of boxes) {
+    for (let a = 0; a < 3; a++) for (const sg of [-1,1]) {
+      const n = [0,0,0]; n[a] = sg;
+      if (n[0]*P.F[0] + n[1]*P.F[1] + n[2]*P.F[2] >= 0) continue;
+      const b1 = (a+1)%3, c1 = (a+2)%3;
+      const fixed = sg > 0 ? it.mx[a] : it.mn[a];
+      const q4 = [[0,0],[1,0],[1,1],[0,1]].map(([u,v]) => {
+        const q = [0,0,0];
+        q[a] = fixed; q[b1] = u ? it.mx[b1] : it.mn[b1]; q[c1] = v ? it.mx[c1] : it.mn[c1];
+        const r = proj(q[0],q[1],q[2],P);
+        return [r[0]*dpr, r[1]*dpr, r[2]];
+      });
+      const f = a === 2 ? 1.0 : (a === 1 ? 0.8 : 0.64);
+      const col = rgbOf(it.col, f);
+      tri(q4[0], q4[1], q4[2], col, 1);
+      tri(q4[0], q4[2], q4[3], col, 2);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function rgbOf(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  return [Math.round(((n>>16)&255)*f), Math.round(((n>>8)&255)*f), Math.round((n&255)*f)];
+}
+function prep(cv) {
+  // dpr dibatasi 2 agar render 3D tetap ringan di ponsel
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.max(1, r.width*dpr); cv.height = Math.max(1, r.height*dpr);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w:r.width, h:r.height};
+}
+function attachOrbit(cv, view, redraw) {
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    view.yaw += (e.clientX - drag.x)*0.01;
+    view.pitch = clamp(view.pitch + (e.clientY - drag.y)*0.005, 0.05, Math.PI/2);
+    drag = {x:e.clientX, y:e.clientY};
+    redraw();
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    view.zoom = clamp(view.zoom*Math.exp(-e.deltaY*0.001), 0.3, 5);
+    redraw();
+  }, {passive:false});
+}
+
+// ---------- Interaksi denah area (pilih & geser) ----------
+const ac = $('area2d');
+let adrag = null;
+function areaPt(e) {
+  const r = ac.getBoundingClientRect();
+  return {x:(e.clientX-r.left-AM.ox)/AM.sc, y:(e.clientY-r.top-AM.oy)/AM.sc};
+}
+ac.addEventListener('pointerdown', e => {
+  const p = areaPt(e), b = hitBed(p.x, p.y);
+  if (!b) return;
+  selId = b.id;
+  adrag = {b, dx:p.x-b.x, dy:p.y-b.y};
+  ac.setPointerCapture(e.pointerId);
+  renderEditor(); update();
+});
+ac.addEventListener('pointermove', e => {
+  if (!adrag) return;
+  const p = areaPt(e);
+  adrag.b.x = clamp(snap(p.x - adrag.dx), 0, G.AW);
+  adrag.b.y = clamp(snap(p.y - adrag.dy), 0, G.AH);
+  syncEditorPos(); update();
+});
+const endA = () => { if (adrag) { adrag = null; renderEditor(); update(); } };
+ac.addEventListener('pointerup', endA);
+ac.addEventListener('pointercancel', endA);
+
+// ---------- Kontrol ----------
+$('ta2').onclick = () => areaTab(true);
+$('ta3').onclick = () => areaTab(false);
+function areaTab(is2) {
+  $('area2d').style.display = is2 ? '' : 'none';
+  $('area3d').style.display = is2 ? 'none' : '';
+  $('ta2').classList.toggle('on', is2);
+  $('ta3').classList.toggle('on', !is2);
+  if (!is2 && G.putar) spin();
+  update();
+}
+$('a_w').oninput = () => { const x = parseFloat($('a_w').value); if (!isNaN(x) && x >= 300 && x <= 3000) { G.AW = x; update(); } };
+$('a_h').oninput = () => { const x = parseFloat($('a_h').value); if (!isNaN(x) && x >= 300 && x <= 3000) { G.AH = x; update(); } };
+$('a_w').onchange = () => { G.AW = clamp(parseFloat($('a_w').value) || G.AW, 300, 3000); setAreaInputs(); update(); };
+$('a_h').onchange = () => { G.AH = clamp(parseFloat($('a_h').value) || G.AH, 300, 3000); setAreaInputs(); update(); };
+$('presets').innerHTML = PRESETS.map(([w,h]) => `<button data-w="${w}" data-h="${h}">${w} × ${h} cm</button>`).join('');
+$('presets').onclick = e => {
+  const b = e.target.closest('[data-w]'); if (!b) return;
+  G.AW = +b.dataset.w; G.AH = +b.dataset.h; setAreaInputs(); update();
+};
+$('fit').onclick = fitArea;
+$('showLbl').onchange = update;
+$('showD').onchange = update;
+$('add').onclick = () => { if (addBed({})) { renderEditor(); update(); } };
+$('arr').onclick = () => { arrange(); update(); };
+$('blist').onclick = e => {
+  const el = e.target.closest('[data-id]'); if (!el) return;
+  selId = +el.dataset.id; msg(''); renderEditor(); update();
+};
+$('putar').onchange = e => { G.putar = e.target.checked; if (G.putar) spin(); };
+$('reset').onclick = () => { V.area = {yaw:0.6,pitch:0.55,zoom:1}; V.bed = {yaw:0.6,pitch:0.55,zoom:1}; update(); };
+$('topv').onclick = () => { V.area = {yaw:0,pitch:Math.PI/2,zoom:1}; V.bed = {yaw:0,pitch:Math.PI/2,zoom:1}; update(); };
+
+// Putar otomatis: hanya berjalan saat tab 3D terlihat
+let spinning = false;
+function spin() {
+  if (spinning) return;
+  spinning = true;
+  const step = () => {
+    if (!G.putar || !visible($('area3d'))) { spinning = false; return; }
+    V.area.yaw += 0.012;
+    drawArea3D();
+    requestAnimationFrame(step);
+  };
+  step();
+}
+
+function renderGlobal() {
+  $('gset').innerHTML = GS.map(c => numF('g_'+c.k, c.t, G[c.k], c.min, c.max, c.st)).join('') +
+    `<div class="fld"><label for="g_warna">Warna kayu</label>
+     <select id="g_warna">${WARNA.map(([n,v]) => `<option value="${v}">${n}</option>`).join('')}</select></div>`;
+  GS.forEach(c => {
+    $('g_'+c.k).oninput = () => {
+      const x = parseFloat($('g_'+c.k).value);
+      if (!isNaN(x) && x >= c.min && x <= c.max) { G[c.k] = x; update(); }
+    };
+    $('g_'+c.k).onchange = () => {
+      const x = parseFloat($('g_'+c.k).value);
+      if (!isNaN(x)) { G[c.k] = clamp(x, c.min, c.max); $('g_'+c.k).value = G[c.k]; update(); }
+    };
+  });
+  $('g_warna').value = G.warna;
+  $('g_warna').onchange = e => { G.warna = e.target.value; update(); };
+}
+
+// ---------- Unduhan: gambar ----------
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+// Denah digambar ulang pada kanvas 2× agar tajam. Berfungsi juga saat tab 2D sedang disembunyikan.
+function denahCanvas() {
+  const r = $('area2d').getBoundingClientRect();
+  const W = r.width || 900, H = r.height || 480, k = 2;
+  const off = document.createElement('canvas');
+  off.width = Math.round(W*k); off.height = Math.round(H*k);
+  const ctx = off.getContext('2d');
+  ctx.setTransform(k,0,0,k,0,0);
+  paintArea2D(ctx, W, H);
+  return off;
+}
+function downloadDenahPNG() {
+  denahCanvas().toBlob(b => { if (b) download(b, 'denah_area_raised_bed.png'); }, 'image/png');
+  msg('Gambar denah diunduh.');
+}
+function downloadArea3DPNG() {
+  if (!visible($('area3d'))) areaTab(false);   // tampilkan tab 3D agar tergambar
+  drawArea3D();
+  $('area3d').toBlob(b => { if (b) download(b, 'area_3d_raised_bed.png'); }, 'image/png');
+  msg('Gambar 3D diunduh.');
+}
+
+// ---------- Unduhan: Excel (.xlsx) tanpa pustaka luar ----------
+const enc = new TextEncoder();
+const CRC_T = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(d) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < d.length; i++) c = CRC_T[(c ^ d[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files) {
+  const chunks = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = f.data, crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+    lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+    ch.setUint16(8, 0, true); ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+    ch.setUint16(28, name.length, true); ch.setUint16(30, 0, true); ch.setUint16(32, 0, true);
+    ch.setUint16(34, 0, true); ch.setUint16(36, 0, true); ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((a,c) => a + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(4, 0, true); end.setUint16(6, 0, true);
+  end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true); end.setUint16(20, 0, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)],
+    {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+const colName = i => String.fromCharCode(65 + i);
+function cellXML(ref, val) {
+  if (val === null || val === undefined || val === '') return '';
+  if (typeof val === 'number') return `<c r="${ref}"><v>${val}</v></c>`;
+  if (typeof val === 'object') return `<c r="${ref}"><f>${esc(val.f)}</f><v>${val.v}</v></c>`;
+  return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(val)}</t></is></c>`;
+}
+function sheetXML(rows) {
+  const body = rows.map((r,i) =>
+    `<row r="${i+1}">${r.map((v,j) => cellXML(colName(j)+(i+1), v)).join('')}</row>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${body}</sheetData></worksheet>`;
+}
+// Sheet 1: RAB (biaya dengan rumus), Sheet 2: data bedengan, jarak, dan daftar potong
+function rabRows() {
+  const T = totals();
+  const volR = Math.round(T.vol*1000)/1000;
+  const rows = [
+    ['Rencana Anggaran Biaya (RAB) Raised Bed'],
+    ['Ukuran area', `${G.AW} x ${G.AH} cm`],
+    ['Jumlah bedengan', beds.length],
+    [],
+    ['No','Uraian','Volume','Satuan','Harga Satuan (Rp)','Jumlah (Rp)'],
+    [1, 'Papan (sesuai daftar potong)', T.cnt, 'buah', G.hargaP, {f:'C6*E6', v:T.cnt*G.hargaP}],
+    [2, 'Media tanam / tanah', volR, 'm³', G.hargaT, {f:'C7*E7', v:volR*G.hargaT}],
+    ['', 'Total', '', '', '', {f:'SUM(F6:F7)', v:T.biayaP + volR*G.hargaT}],
+    [],
+    ['Nama','Panjang dalam (cm)','Lebar dalam (cm)','Lapis','Tinggi (cm)','Ukuran luar (cm)','Papan','Papan potong','Volume tanah (m³)','Biaya (Rp)','Pola sudut']
+  ];
+  for (const b of beds) {
+    const g = b._g;
+    rows.push([b.name, b.L, b.W, b.N, g.H, `${g.Lo} x ${g.Wo}`, g.cnt, g.cnt-g.utuh,
+               Math.round(g.vol*1000)/1000, Math.round(g.biayaP + g.biayaT), b.pola]);
+  }
+  return rows;
+}
+function dataRows() {
+  const rows = [['Nama','Posisi X pusat','Posisi Y pusat','Rotasi','Dari tepi kiri (cm)','Dari tepi kanan (cm)','Dari tepi atas (cm)','Dari tepi bawah (cm)']];
+  const boxes = beds.map(aabbOf);
+  beds.forEach((b,i) => {
+    const a = boxes[i];
+    rows.push([b.name, Math.round(b.x), Math.round(b.y), b.rot, Math.round(a.x0), Math.round(G.AW-a.x1), Math.round(a.y0), Math.round(G.AH-a.y1)]);
+  });
+  rows.push([]);
+  rows.push(['Pasangan','Jenis','Jarak (cm)','Jarak X (cm)','Jarak Y (cm)']);
+  for (let i = 0; i < beds.length; i++) for (let j = i+1; j < beds.length; j++) {
+    const info = pairInfo(boxes[i], boxes[j]);
+    rows.push([`${beds[i].name} - ${beds[j].name}`, TYPE_LABEL[info.type],
+               info.type==='tumpang' ? 0 : Math.round(info.dist),
+               info.sepX ? Math.round(info.gx) : '', info.sepY ? Math.round(info.gy) : '']);
+  }
+  rows.push([]);
+  rows.push(['Panjang potong (cm)','Jumlah','Keterangan']);
+  for (const c of combinedCuts()) rows.push([c.len, c.n, c.len === G.P ? 'Utuh' : 'Potongan']);
+  return rows;
+}
+function downloadXLSX() {
+  const enc2 = s => enc.encode(s);
+  const ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="RAB" sheetId="1" r:id="rId1"/><sheet name="Data Bedengan" sheetId="2" r:id="rId2"/></sheets></workbook>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>`;
+  const blob = makeZip([
+    {name:'[Content_Types].xml', data:enc2(ct)},
+    {name:'_rels/.rels', data:enc2(rels)},
+    {name:'xl/workbook.xml', data:enc2(wb)},
+    {name:'xl/_rels/workbook.xml.rels', data:enc2(wbRels)},
+    {name:'xl/worksheets/sheet1.xml', data:enc2(sheetXML(rabRows()))},
+    {name:'xl/worksheets/sheet2.xml', data:enc2(sheetXML(dataRows()))}
+  ]);
+  download(blob, 'RAB_raised_bed.xlsx');
+  msg('File RAB (Excel) diunduh.');
+}
+
+// ---------- Unduhan: laporan lengkap (cetak / simpan PDF) ----------
+function htmlTable(head, rows) {
+  return `<table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('') + `</tbody></table>`;
+}
+function openReport() {
+  const T = totals();
+  const img2 = denahCanvas().toDataURL('image/png');
+  const imgB = $('c_bed3').toDataURL('image/png');
+  const sb = beds.find(b => b.id === selId);
+  const rab = [
+    ['Papan (sesuai daftar potong)', `${T.cnt} buah`, fmt(G.hargaP), fmt(T.cnt*G.hargaP)],
+    ['Media tanam / tanah', `${T.vol.toFixed(3)} m³`, fmt(G.hargaT), fmt(T.vol*G.hargaT)],
+    ['Total', '', '', fmt(T.biayaP + T.biayaT)]
+  ];
+  const bedRows = beds.map(b => { const g = b._g; return [b.name + ' (pola ' + b.pola + ')', `${b.L} × ${b.W}`, `${g.Lo} × ${g.Wo}`, b.N, g.cnt, g.cnt-g.utuh, fmt(g.vol*1000)+' L', fmt(g.biayaP+g.biayaT)]; });
+  const boxes = beds.map(aabbOf);
+  const edgeRows = beds.map((b,i) => { const a = boxes[i]; return [b.name, fmt(a.x0), fmt(G.AW-a.x1), fmt(a.y0), fmt(G.AH-a.y1)]; });
+  const pairRows = [];
+  for (let i = 0; i < beds.length; i++) for (let j = i+1; j < beds.length; j++) {
+    const info = pairInfo(boxes[i], boxes[j]);
+    pairRows.push([`${beds[i].name} ↔ ${beds[j].name}`, TYPE_LABEL[info.type], info.type==='tumpang' ? '0' : fmt(info.dist)]);
+  }
+  const cutRows = combinedCuts().map(c => [`${c.len} cm`, c.n, c.len === G.P ? 'Utuh' : 'Potongan']);
+  const html = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Laporan Raised Bed</title>
+<style>
+body{font-family:sans-serif;font-size:12px;color:#222;margin:18px}
+h1{font-size:18px;color:#4a6b3a;margin:0 0 4px}
+h2{font-size:14px;color:#4a6b3a;margin:18px 0 6px;border-bottom:1px solid #ccc;padding-bottom:3px;page-break-after:avoid}
+table{border-collapse:collapse;width:100%;margin-bottom:8px}
+th,td{border:1px solid #ccc;padding:3px 5px;text-align:left}
+th{background:#f1f5ec}
+img{max-width:100%;border:1px solid #ddd}
+.row{display:flex;gap:12px}
+.row>div{flex:1}
+.pb{page-break-before:always}
+@media print{button{display:none}}
+</style></head><body>
+<h1>Laporan Raised Bed Area</h1>
+<p>Ukuran area ${G.AW} × ${G.AH} cm · ${beds.length} bedengan · total estimasi Rp ${fmt(T.biayaP+T.biayaT)}</p>
+<h2>Rencana Anggaran Biaya (RAB)</h2>
+${htmlTable(['Uraian','Volume','Harga satuan (Rp)','Jumlah (Rp)'], rab)}
+<h2>Denah Area</h2>
+<img src="${img2}" alt="Denah area">
+<h2>Bedengan Terpilih${sb ? ': ' + esc(sb.name) : ''}</h2>
+${sb ? `<img src="${imgB}" alt="3D bedengan terpilih">` : ''}
+<h2 class="pb">Rincian per Bedengan</h2>
+${htmlTable(['Nama','Dalam (cm)','Luar (cm)','Lapis','Papan','Potong','Tanah','Biaya (Rp)'], bedRows)}
+<h2>Jarak ke Tepi Area</h2>
+${htmlTable(['Bedengan','Kiri (cm)','Kanan (cm)','Atas (cm)','Bawah (cm)'], edgeRows)}
+<h2>Jarak Antar Bedengan</h2>
+${pairRows.length ? htmlTable(['Pasangan','Jenis','Jarak (cm)'], pairRows) : '<p>Butuh minimal dua bedengan.</p>'}
+<h2>Daftar Potong Gabungan</h2>
+${htmlTable(['Panjang potong','Jumlah','Keterangan'], cutRows)}
+<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>
+</body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) { msg('Izinkan pop-up untuk membuka laporan.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  msg('Laporan dibuka. Pilih "Simpan sebagai PDF" di dialog cetak.');
+}
+
+// ---------- Unduhan: CSV ----------
+function exportCSV() {
+  const q = v => `"${String(v).replace(/"/g,'""')}"`;
+  const rows = [['Panjang potong (cm)','Jumlah','Keterangan']];
+  for (const c of combinedCuts()) rows.push([c.len, c.n, c.len === G.P ? 'Utuh' : 'Potongan']);
+  const blob = new Blob(['\uFEFF' + rows.map(r => r.map(q).join(',')).join('\r\n')], {type:'text/csv;charset=utf-8'});
+  download(blob, 'daftar_potong_raised_bed.csv');
+}
+
+// ---------- Simpan & buka data (JSON) + penyimpanan otomatis ----------
+function dataObj() {
+  return {
+    app: 'perancang-raised-bed', version: 2,
+    G: {AW:G.AW, AH:G.AH, P:G.P, Hb:G.Hb, T:G.T, hargaP:G.hargaP, hargaT:G.hargaT, warna:G.warna},
+    beds: beds.map(b => ({id:b.id, name:b.name, L:b.L, W:b.W, N:b.N, x:b.x, y:b.y, rot:b.rot, stagger:b.stagger, pola:b.pola})),
+    selId
+  };
+}
+function loadData(d) {
+  if (!d || !Array.isArray(d.beds)) throw new Error('format');
+  if (d.G) {
+    // Nilai dari file dibatasi ke rentang yang sama dengan pengaturan di layar
+    const lim = {AW:[300,3000], AH:[300,3000]};
+    GS.forEach(c => lim[c.k] = [c.min, c.max]);
+    for (const k of Object.keys(lim))
+      if (typeof d.G[k] === 'number' && isFinite(d.G[k])) G[k] = clamp(d.G[k], lim[k][0], lim[k][1]);
+    if (typeof d.G.warna === 'string' && WARNA.some(([,v]) => v === d.G.warna)) G.warna = d.G.warna;
+  }
+  const selIdx = d.beds.findIndex(o => o.id === d.selId);
+  beds = d.beds.slice(0, MAXB).map((o, i) => ({
+    id: i+1, name: String(o.name || 'Bed '+(i+1)),
+    L: clamp(+o.L || 200, 40, 1500), W: clamp(+o.W || 100, 30, 600), N: clamp(+o.N || 1, 1, 8),
+    x: +o.x || 0, y: +o.y || 0, rot: o.rot === 90 ? 90 : 0, stagger: !!o.stagger,
+    pola: [1,2,3].includes(+o.pola) ? +o.pola : 2
+  }));
+  nextId = beds.length + 1;
+  selId = beds.length ? (beds[selIdx >= 0 && selIdx < beds.length ? selIdx : 0].id) : null;
+}
+function refreshAll() {
+  renderGlobal(); setAreaInputs(); renderEditor(); update();
+}
+function saveLocal() {
+  try { localStorage.setItem(KEY, JSON.stringify(dataObj())); } catch (e) { /* penyimpanan browser penuh/diblokir */ }
+}
+function saveJSON() {
+  const blob = new Blob([JSON.stringify(dataObj(), null, 2)], {type:'application/json'});
+  download(blob, 'data_raised_bed.json');
+  msg('Data disimpan ke file JSON.');
+}
+$('saveJson').onclick = saveJSON;
+$('openJson').onclick = () => $('fileOpen').click();
+$('fileOpen').onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { loadData(JSON.parse(reader.result)); refreshAll(); msg('Data berhasil dibuka.'); }
+    catch (err) { msg('File tidak valid. Pilih file JSON hasil "Simpan data".'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+};
+$('resetAll').onclick = () => {
+  if (!confirm('Kembali ke contoh awal? Data yang belum disimpan akan hilang.')) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  Object.assign(G, DEFAULT_G);
+  sampleBeds(); refreshAll(); msg('Kembali ke contoh awal.');
+};
+function loadLocal() {
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s) loadData(JSON.parse(s));
+  } catch (e) { /* data rusak: pakai contoh awal */ }
+}
+
+// ---------- Tombol unduhan ----------
+$('dlPng').onclick = downloadDenahPNG;
+$('dl3d').onclick = downloadArea3DPNG;
+$('dlXlsx').onclick = downloadXLSX;
+$('dlPdf').onclick = openReport;
+$('dlCsv').onclick = exportCSV;
+
+// ---------- Siklus pembaruan ----------
+function drawDetail() {
+  const b = sel();
+  if (!b) { $('detTitle').textContent = 'Tidak ada bedengan terpilih'; return; }
+  const g = b._g;
+  $('detTitle').textContent = `Bedengan terpilih: ${b.name} — pola sudut ${b.pola} · luar ${g.Lo} × ${g.Wo} cm, tinggi ${g.H} cm`;
+  drawPlan($('c_plan'), g);
+  drawSide($('c_sp'), g, 'p');
+  drawSide($('c_sl'), g, 'l');
+  drawBed3D(b);
+}
+function update() {
+  for (const b of beds) b._g = geom(b);
+  computeOverlaps();
+  const outside = beds.filter(b => {
+    const a = aabbOf(b);
+    return a.x0 < 0 || a.y0 < 0 || a.x1 > G.AW || a.y1 > G.AH;
+  }).length;
+  $('areaInfo').textContent =
+    `Area ${G.AW} × ${G.AH} cm (${((G.AW*G.AH)/1e4).toFixed(2)} m²) · ${beds.length} bedengan` +
+    (OVL.size ? ` · ${OVL.size} bertabrakan` : '') +
+    (outside ? ` · ⚠️ ${outside} bedengan di luar area` : '');
+  renderList();
+  renderSummary();
+  if (visible($('area2d'))) drawArea2D();
+  if (visible($('area3d'))) drawArea3D();
+  drawDetail();
+  saveLocal();
+}
+
+attachOrbit($('area3d'), V.area, () => drawArea3D());
+attachOrbit($('c_bed3'), V.bed, () => { const b = sel(); if (b) drawBed3D(b); });
+window.addEventListener('resize', update);
+
+loadLocal();
+renderGlobal();
+setAreaInputs();
+renderEditor();
+update();
+</script>
+</body>
+</html>
